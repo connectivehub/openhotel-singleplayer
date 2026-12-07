@@ -1,0 +1,19 @@
+{
+  "compilerOptions": {
+    "target": "es2019",
+    "module": "esnext",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "sourceMap": true,
+    "lib": ["ES2020", "dom"],
+    "types": ["reflect-metadata", "node"]
+  },
+  "include": ["src/**/*.ts", "src/**/*.vue", "src/ui/wardrobe/part-picker.js"],
+  "exclude": ["node_modules"],
+  "files": ["src/vue-shims.d.ts"]
+}

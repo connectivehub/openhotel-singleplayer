@@ -1,0 +1,11 @@
+node_modules
+packages/*/node_modules
+packages/*/coverage
+packages/*/dist
+docker/db
+docker/nginx/log
+dist
+yarn-error.log
+
+artifacts/
+.env.local
