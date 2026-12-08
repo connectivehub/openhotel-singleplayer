@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "dev": "webpack serve --mode development",
-    "build": "webpack --mode production"
+    "build": "webpack --mode production && node -e \"const fs=require('fs'); fs.cpSync('public/resources','dist/resources',{recursive:true})\""
   },
   "dependencies": {
     "@open-hotel/pixel": "0.2.6",
