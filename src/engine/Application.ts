@@ -39,15 +39,13 @@ export class Application extends PIXI.Application {
       resizeTo: window,
       backgroundColor: 0x000000,
       antialias: true,
+      // Render at the device pixel ratio (capped) so the pixel art stays sharp
+      // on phones, while CSS keeps the canvas at layout size.
+      autoDensity: true,
+      resolution: Math.min(window.devicePixelRatio || 1, 2),
       ...options,
     })
 
-    window.addEventListener('resize', () => {
-      this.resize()
-      if (this.camera && this.camera.visible) {
-        this.camera.resize(window.innerWidth, window.innerHeight)
-      }
-    })
     this.tickerFallback()
 
     this.renderer.autoDensity = true

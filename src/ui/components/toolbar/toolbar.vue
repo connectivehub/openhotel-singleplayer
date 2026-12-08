@@ -62,7 +62,9 @@ export default {
     height: 49px;
     display: flex;
     align-items: center;
-    padding: 3px 15px 4px 27px;
+    padding: 3px 15px calc(4px + env(safe-area-inset-bottom, 0px)) 27px;
+    padding-left: calc(27px + env(safe-area-inset-left, 0px));
+    padding-right: calc(15px + env(safe-area-inset-right, 0px));
   }
 
   &-button {
@@ -105,6 +107,7 @@ export default {
   &-user {
     display: flex;
     align-items: center;
+    touch-action: manipulation;
     background: #72893f;
     border: 1px solid #000;
     border-radius: 6px;
@@ -150,6 +153,43 @@ export default {
       overflow: hidden;
       text-overflow: ellipsis;
       max-width: 150px;
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .oh-toolbar-area {
+    height: 49px;
+    padding: 3px 8px calc(4px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px));
+  }
+
+  .oh-toolbar-button {
+    // Comfortable touch target instead of the desktop icon-sized hit box.
+    min-width: 44px;
+    min-height: 40px;
+    margin: 0 6px 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .oh-toolbar-divider,
+  .oh-toolbar-hint {
+    display: none;
+  }
+
+  .oh-toolbar-user {
+    min-width: 0;
+    padding: 2px 8px 2px 2px;
+
+    &-name {
+      max-width: 26vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    &-motto {
+      max-width: 26vw;
     }
   }
 }

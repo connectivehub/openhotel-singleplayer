@@ -70,7 +70,10 @@ export class FloorRenderer {
       this.roomEngine.container.addChild(tile)
 
       tile.addListener('pointertap', () => {
-        // Click-to-walk is resolved against the heightmap, not the sprite.
+        // A tap that ended a camera pan or pinch is not a walk order.
+        if (this.roomEngine.appProvider.tapBlocked) return
+
+        // Click/tap-to-walk is resolved against the heightmap, not the sprite.
         this.roomEngine.walkCurrentUserTo(x, y)
       })
       return tile

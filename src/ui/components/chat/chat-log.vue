@@ -40,11 +40,12 @@ export default {
 <style lang="stylus">
 .oh-chat-log {
   position: fixed;
-  left: 10px;
-  bottom: 112px;
+  left: calc(10px + env(safe-area-inset-left, 0px));
+  bottom: calc(112px + env(safe-area-inset-bottom, 0px) + var(--oh-keyboard-inset, 0px));
   width: 340px;
   max-height: 168px;
   overflow-y: auto;
+  touch-action: manipulation;
   background: rgba(#141413, 0.55);
   border: 1px solid rgba(#FFF, 0.11);
   border-radius: 6px;
@@ -77,6 +78,16 @@ export default {
   &-author {
     font-weight: bold;
     margin-right: 4px;
+  }
+}
+
+@media (max-width: 640px) {
+  .oh-chat-log {
+    left: 8px;
+    width: calc(100vw - 16px);
+    max-height: 26vh;
+    font-size: 13px;
+    line-height: 17px;
   }
 }
 </style>

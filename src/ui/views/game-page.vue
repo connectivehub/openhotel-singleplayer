@@ -105,13 +105,14 @@ export default class GameView extends Vue {
 
 <style lang="stylus">
 #game {
-  position: absolute;
-  top: 0;
-  left: 0;
+  position: fixed;
+  inset: 0;
   background: #000;
   display: block;
   width: 100%;
   height: 100%;
   touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 </style>

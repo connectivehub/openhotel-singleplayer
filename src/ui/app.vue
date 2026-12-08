@@ -113,4 +113,20 @@ export default {
 .fade-enter, .fade-leave-to {
   opacity: 0;
 }
+
+// pixel-ui sizes windows from their props (760px wardrobe) and positions them
+// absolutely, so on a phone they are pinned to the viewport instead.
+@media (max-width: 640px) {
+  .window {
+    left: 8px !important;
+    top: 8px !important;
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    height: calc(100% - 72px) !important;
+  }
+
+  .window-resizer {
+    display: none;
+  }
+}
 </style>

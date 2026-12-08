@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
     <link rel="icon" href="favicon.ico">
     <title>Open Hotel</title>
     <link href="https://fonts.googleapis.com/css2?family=Ubuntu+Condensed&family=Ubuntu:wght@400;700&display=swap" rel="stylesheet">
@@ -17,18 +17,25 @@
 
        canvas {
          display: block;
+         touch-action: none;
        }
 
        html, body {
          font-family: Ubuntu, Arial, Helvetica, sans-serif;
          width: 100%;
          height: 100%;
+         overflow: hidden;
+         position: fixed;
+         inset: 0;
+         overscroll-behavior: none;
+         -webkit-text-size-adjust: 100%;
+         -webkit-tap-highlight-color: transparent;
        }
 
        #app {
         width: 100%;
         height: 100%;
-        overflow-y: auto;
+        overflow: hidden;
        }
     </style>
   </head>

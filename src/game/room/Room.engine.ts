@@ -77,8 +77,9 @@ export class RoomEngine {
   }
 
   /**
-   * Frame the whole room on screen. Centering on the spawn point alone crops
-   * rooms whose door sits on an edge, so use the isometric room bounds.
+   * Frame the room on screen. Wide viewports show the whole isometric room;
+   * narrow (portrait phone) ones keep a readable zoom and follow the player so
+   * the avatar is never lost off-screen, leaving the rest to panning.
    */
   centerCamera() {
     const width = this.heightmap.width
@@ -90,16 +91,25 @@ export class RoomEngine {
       y: ((width - 1) / 2 + (height - 1) / 2) * 16 - (maxZ - 1) * 16,
     }
 
-    const roomWidth = (width + height) * 16
+    // A floor tile is 64x32 on screen (an isometric 32x32 cube), so the room
+    // diamond is (width + height) * 32 wide and half that tall.
+    const roomWidth = (width + height) * 32
     const roomHeight = (width + height) * 16 + maxZ * 32
     const screen = this.appProvider.app.screen
+    // Leave the bottom strip for the toolbar and chat bar.
+    const usableHeight = screen.height - 150
 
-    const zoom = Math.max(
-      0.8,
-      Math.min(1.7, Math.min(screen.width / (roomWidth + 160), screen.height / (roomHeight + 200))),
-    )
+    const fitAll = Math.min(screen.width / (roomWidth + 80), usableHeight / (roomHeight + 100))
+    const fitsRoom = fitAll >= 0.8
 
-    this.appProvider.focusOn(center, zoom)
+    const zoom = fitsRoom
+      ? Math.min(1.2, fitAll)
+      : Math.max(0.7, Math.min(1, fitAll * 1.7))
+
+    const player = this.currentUser
+    const target = fitsRoom || !player ? center : player.iso.toPoint()
+
+    this.appProvider.focusOn(target, zoom)
   }
 
   private renderWalls(roomModel: RoomModel) {
@@ -183,6 +193,9 @@ export class RoomEngine {
     for (const npc of room.npcs) {
       await this.addNpc(npc, room)
     }
+
+    // Re-frame now the player exists (narrow screens centre on the avatar).
+    this.centerCamera()
 
     this.events.emit('room:enter', room)
   }

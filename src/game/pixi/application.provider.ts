@@ -10,15 +10,36 @@ export class ApplicationProvider {
   public camera: Viewport
   public culling = new Culling.Simple()
 
+  /** Timestamp of the last pan/pinch, used to ignore the tap that ends a gesture. */
+  private lastGestureAt = 0
+  private resizeFrame: number | null = null
+
   createApp(options: ApplicationOptions) {
     this.app = new Application(options)
 
-    // Camera
-    this.camera = this.app.camera = new Viewport({ divWheel: this.app.view, disableOnContextMenu: true })
+    // Camera. The threshold is raised from the default 5px because a fingertip
+    // drags a few pixels while tapping; below it, pans and taps stay distinct.
+    this.camera = this.app.camera = new Viewport({
+      divWheel: this.app.view,
+      disableOnContextMenu: true,
+      threshold: 12,
+    })
       .drag({ wheelScroll: 0 })
       .wheel({ reverse: false, smooth: 10 })
       .clampZoom({ maxScale: 2, minScale: 0.5 })
       .pinch()
+
+    this.camera.resize(this.app.screen.width, this.app.screen.height)
+
+    // A tap that ends a pan or pinch must not also walk the avatar.
+    const markGesture = () => (this.lastGestureAt = Date.now())
+    this.camera.on('drag-start', markGesture)
+    this.camera.on('drag-end', markGesture)
+    this.camera.on('pinch-start', markGesture)
+    this.camera.on('pinch-end', markGesture)
+    this.camera.on('zoomed', markGesture)
+
+    this.trackViewport()
     //   .bounce({
     //     // @ts-ignore
     //     bounceBox: {
@@ -28,14 +49,6 @@ export class ApplicationProvider {
     //       height: bounds.height / 1.5,
     //     },
     //   })
-
-    // Camera Resize
-    window.addEventListener('resize', () => {
-      this.app.resize()
-      if (this.camera && this.camera.visible) {
-        this.camera.resize(window.innerWidth, window.innerHeight)
-      }
-    })
 
     this.app.ticker.add(() => {
       // Update tween
@@ -50,6 +63,44 @@ export class ApplicationProvider {
 
     // Add camera do stage
     this.app.stage.addChild(this.camera)
+  }
+
+  /** True while a pan or pinch has just finished. */
+  get tapBlocked() {
+    return Date.now() - this.lastGestureAt < 300
+  }
+
+  /**
+   * Keep the canvas and camera the size of the visual viewport. Phones fire
+   * `resize` for the URL bar, rotation and the on-screen keyboard, all of
+   * which used to leave the canvas and camera out of sync.
+   */
+  private trackViewport() {
+    const schedule = () => {
+      if (this.resizeFrame !== null) return
+      this.resizeFrame = requestAnimationFrame(() => {
+        this.resizeFrame = null
+        this.resize()
+      })
+    }
+
+    window.addEventListener('resize', schedule, { passive: true })
+    window.addEventListener('orientationchange', () => setTimeout(schedule, 150))
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', schedule, { passive: true })
+    }
+  }
+
+  resize() {
+    if (!this.app) return
+
+    this.app.resize()
+
+    if (this.camera) {
+      this.camera.resize(this.app.screen.width, this.app.screen.height)
+      this.camera.dirty = true
+    }
   }
 
   /** Center the camera on a world point, used when entering a room. */

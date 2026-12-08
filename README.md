@@ -31,6 +31,7 @@ external CDN and no asset download step.
 - **Toolbar map icon** — navigator (room list).
 - **Toolbar hard hat icon / your name chip** — wardrobe. Look and name are saved to `localStorage`.
 - **Drag / scroll** — pan and zoom the camera.
+- **On a phone** — tap a tile to walk, drag to pan, pinch to zoom, and the chat bar lifts itself above the on-screen keyboard. The canvas follows the viewport and renders at the device pixel ratio; windows are pinned to the screen width.
 
 ## What was added on top of the client
 

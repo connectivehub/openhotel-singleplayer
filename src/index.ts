@@ -10,8 +10,11 @@ if (!('path' in Event.prototype)) {
 }
 
 import 'pixi.js-legacy'
+import { installViewportTracking } from './ui/lib/viewport'
 import './ui'
 import * as PIXI from 'pixi.js'
+
+installViewportTracking()
 
 PIXI.settings.SCALE_MODE = PIXI.SCALE_MODES.NEAREST
 
