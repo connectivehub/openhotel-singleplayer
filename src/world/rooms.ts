@@ -40,6 +40,8 @@ export interface RoomDefinition {
   /** Where the player is placed on entry. */
   spawn: { x: number; y: number }
   npcs: NpcDefinition[]
+  /** Optional furniture placements using existing furniture sheets. */
+  furniture?: Array<{ itemId: number; x: number; y: number }>
 }
 
 const WELCOME_LOOK = 'hd-180-1.hr-893-45.ch-210-66.lg-280-110.sh-305-62'
@@ -71,6 +73,7 @@ export const rooms: RoomDefinition[] = [
     `,
     door: { x: 1, y: 5 },
     spawn: { x: 1, y: 5 },
+    furniture: [{ itemId: 2, x: 8, y: 8 }],
     npcs: [
       {
         id: 'npc-bob',
@@ -155,6 +158,7 @@ export const rooms: RoomDefinition[] = [
     `,
     door: { x: 1, y: 7 },
     spawn: { x: 1, y: 7 },
+    furniture: [{ itemId: 2, x: 8, y: 2 }],
     npcs: [
       {
         id: 'npc-gina',
@@ -217,6 +221,7 @@ export const rooms: RoomDefinition[] = [
     `,
     door: { x: 1, y: 6 },
     spawn: { x: 1, y: 6 },
+    furniture: [{ itemId: 2, x: 10, y: 7 }],
     npcs: [
       {
         id: 'npc-concierge',

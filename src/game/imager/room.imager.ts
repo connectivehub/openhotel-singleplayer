@@ -8,7 +8,7 @@ import { ApplicationProvider } from '../pixi/application.provider'
 export type StairDirection = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
 
 const DEFAULT_THICKNESS = 8
-const TEXTURE_RESOLUTION = window.devicePixelRatio * 3
+const TEXTURE_RESOLUTION = Math.min(window.devicePixelRatio || 1, 2) * 2
 
 function createStairSteps(cb: Function, thickness: number = DEFAULT_THICKNESS) {
   return new Array(4).fill(null).map((_, index) => {
@@ -20,6 +20,8 @@ function createStairSteps(cb: Function, thickness: number = DEFAULT_THICKNESS) {
 @Provider()
 export class RoomImager {
   private readonly tileCache = {}
+  private readonly stairCache: Record<string, PIXI.Texture> = {}
+  private selectionTexture: PIXI.Texture | null = null
 
   wallsCache: Record<string, PIXI.Texture> = {}
 
@@ -55,6 +57,9 @@ export class RoomImager {
   }
 
   generateStairTexture(direction: StairDirection, thickness: number = DEFAULT_THICKNESS) {
+    const cacheName = `stair_${direction}_${thickness}`
+    if (cacheName in this.stairCache) return this.stairCache[cacheName]
+
     const g = new Graphics()
 
     const border = new Graphics()
@@ -199,7 +204,7 @@ export class RoomImager {
 
     g.addChild(border)
 
-    return this.appProvider.app.renderer.generateTexture(g, SCALE_MODES.NEAREST, TEXTURE_RESOLUTION)
+    return (this.stairCache[cacheName] = this.appProvider.app.renderer.generateTexture(g, SCALE_MODES.NEAREST, TEXTURE_RESOLUTION))
   }
 
   generateWallTexture(
@@ -299,6 +304,8 @@ export class RoomImager {
   }
 
   generateFloorSelectionTexture() {
+    if (this.selectionTexture) return this.selectionTexture
+
     const g = new Graphics()
 
     const polygon = new Polygon([
@@ -311,6 +318,6 @@ export class RoomImager {
     g.lineStyle(2, 0xffffff, 1, 0)
     g.drawPolygon(polygon)
 
-    return this.appProvider.app.renderer.generateTexture(g, SCALE_MODES.NEAREST, TEXTURE_RESOLUTION)
+    return (this.selectionTexture = this.appProvider.app.renderer.generateTexture(g, SCALE_MODES.NEAREST, TEXTURE_RESOLUTION))
   }
 }

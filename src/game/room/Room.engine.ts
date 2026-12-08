@@ -1,3 +1,4 @@
+import * as PIXI from 'pixi.js'
 import { Container } from 'pixi.js'
 import { Provider } from 'injets'
 import { EventEmitter } from 'events'
@@ -32,6 +33,7 @@ export class RoomEngine {
 
   private users = new Map<string, RoomUser>()
   private npcs = new Map<string, NpcEntry>()
+  private furniture: Array<{ itemId: number; x: number; y: number }> = []
   private tickAccumulator = 0
   public playerId: string | null = null
 
@@ -63,6 +65,7 @@ export class RoomEngine {
 
     this.container = new Container()
     this.heightmap = roomModel.heightmap
+    this.furniture = roomModel.furniture || []
     this.container.sortableChildren = true
     this.renderWalls(roomModel)
     this.renderFloor()
@@ -71,7 +74,7 @@ export class RoomEngine {
       await this.addUser(userModel)
     }
 
-    this.putFurni()
+    await this.putFurni()
     this.container.sortChildren()
     this.centerCamera()
   }
@@ -122,8 +125,25 @@ export class RoomEngine {
     this.floorRenderer.renderFloor()
   }
 
-  /** Furniture is not implemented by the client engine yet. */
-  private putFurni() {}
+  /** Place a few furniture sprites from the existing furniture sheets. */
+  private async putFurni() {
+    if (!this.furniture.length) return
+
+    // The only sheet shipped with the project is the noob plant (item 2).
+    const baseTexture = PIXI.Texture.from('resources/furniture/default/2/sheet.png')
+    const frame = new PIXI.Rectangle(43, 1, 19, 37)
+
+    for (const item of this.furniture) {
+      const z = this.heightmap.get(item.x, item.y) || 1
+      const zPos = (z - 1) * 32 + 8
+      const texture = new PIXI.Texture(baseTexture.baseTexture, frame)
+      const sprite = new PIXI.Sprite(texture)
+      const position = new IsoPoint(item.x * 32, item.y * 32, zPos)
+      position.toPoint().copyTo(sprite.position)
+      sprite.zIndex = this.calcZIndex(position, PRIORITY.FLOOR)
+      this.container.addChild(sprite)
+    }
+  }
 
   async addUser(model: IUserModel): Promise<RoomUser> {
     const roomUser = new RoomUser(model, this)
@@ -178,6 +198,7 @@ export class RoomEngine {
     await this.init({
       heightmap,
       door: room.door,
+      furniture: room.furniture,
       roomUserDictionary: {
         [player.id]: {
           ...player,

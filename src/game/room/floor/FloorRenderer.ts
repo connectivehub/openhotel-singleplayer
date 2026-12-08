@@ -83,15 +83,18 @@ export class FloorRenderer {
       const selection = new FloorSelection(selectionTexture)
       selection.position.copyFrom(tile.position)
       selection.zIndex = tile.zIndex + 1
-      selection.visible = false
+      // Hide via alpha (not `visible`): the pixi-cull library toggles
+      // `visible` for off-screen children, which would otherwise re-show
+      // every selection sprite on the next cull pass ("reverse painting").
+      selection.alpha = 0
       selection.interactive = false
       this.roomEngine.container.addChild(selection)
 
       tile.on('pointerover', () => {
-        selection.visible = true
+        selection.alpha = 1
       })
       tile.on('pointerout', () => {
-        selection.visible = false
+        selection.alpha = 0
       })
 
       return tile

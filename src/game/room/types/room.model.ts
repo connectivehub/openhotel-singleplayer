@@ -6,4 +6,5 @@ export interface RoomModel {
   door?: PointLike
   heightmap: Matrix<number>
   roomUserDictionary: Record<string, IUserModel>
+  furniture?: Array<{ itemId: number; x: number; y: number }>
 }
