@@ -5,6 +5,7 @@ import { StairDirection } from "../../imager/room.imager"
 import { PRIORITY } from "../room.constants"
 import { RoomEngine } from "../Room.engine"
 import { Floor } from "./Floor"
+import { FloorSelection } from "./FloorSelection"
 import ladders from "./ladders"
 
 const {
@@ -76,6 +77,23 @@ export class FloorRenderer {
         // Click/tap-to-walk is resolved against the heightmap, not the sprite.
         this.roomEngine.walkCurrentUserTo(x, y)
       })
+
+      // Hover highlight using the existing open-hotel selection texture.
+      const selectionTexture = this.roomEngine.roomImager.generateFloorSelectionTexture()
+      const selection = new FloorSelection(selectionTexture)
+      selection.position.copyFrom(tile.position)
+      selection.zIndex = tile.zIndex + 1
+      selection.visible = false
+      selection.interactive = false
+      this.roomEngine.container.addChild(selection)
+
+      tile.on('pointerover', () => {
+        selection.visible = true
+      })
+      tile.on('pointerout', () => {
+        selection.visible = false
+      })
+
       return tile
     })
   }

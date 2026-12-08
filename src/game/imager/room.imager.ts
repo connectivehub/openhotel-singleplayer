@@ -308,7 +308,7 @@ export class RoomImager {
       new IsoPoint(0, 32).toPoint(),
     ])
 
-    g.lineStyle(2, 0xff73ba, 1, 0)
+    g.lineStyle(2, 0xffffff, 1, 0)
     g.drawPolygon(polygon)
 
     return this.appProvider.app.renderer.generateTexture(g, SCALE_MODES.NEAREST, TEXTURE_RESOLUTION)
